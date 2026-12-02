@@ -1,0 +1,33 @@
+###TESTE -  TITULO 
+POST http://localhost:8080/tarefas
+Content-Type: application/json
+
+{
+  "titulo": "Estudar Spring Boot",
+  "descricao": "Testar cadastro automático com Spring Data REST",
+  "concluida": false
+}
+
+###TESTE -  TITULO VAZIO
+POST http://localhost:8080/tarefas
+Content-Type: application/json
+
+{
+  "titulo": "     ",
+  "descricao": "testando titulo",
+  "concluida": false
+}
+
+###
+GET  http://localhost:8080/tarefas/1
+
+###
+PATCH http://localhost:8080/tarefas/1
+Content-Type: application/json
+
+{
+    "concluida": true
+}
+
+###
+DELETE http://localhost:8080/tarefas/1

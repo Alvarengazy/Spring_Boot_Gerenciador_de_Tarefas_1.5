@@ -1,0 +1,413 @@
+<div align="center">
+
+# 🚀 Java — Spring Boot & REST API | Version 1.5
+
+**A practical Java project exploring Spring Boot, REST APIs, Spring Data JPA, automatic CRUD, persistence, and validation through a Task Management API.**
+
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?logo=springboot)
+![Spring Data JPA](https://img.shields.io/badge/Spring%20Data-JPA-green)
+![H2 Database](https://img.shields.io/badge/Database-H2-blue)
+![REST API](https://img.shields.io/badge/REST-API-blue)
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
+![Level](https://img.shields.io/badge/Level-Beginner%20%2F%20Intermediate-blue)
+
+**· [🇺🇸 English](#-english) · [🇧🇷 Português](#-português) · [🧭 Learning Roadmap](#-learning-roadmap--roteiro-de-estudos) ·**
+
+</div>
+
+---
+
+<details open>
+<summary><strong>🇺🇸 English</strong></summary>
+
+<a id="-english"></a>
+
+### 📖 About
+
+This project is a practical introduction to building REST APIs with Java and Spring Boot.
+
+The application is a Task Management API that allows clients to create, retrieve, update, and delete tasks through HTTP requests.
+
+This version evolves the previous implementation by replacing manually managed in-memory collections and custom CRUD methods with Spring Data JPA and Spring Data REST. Spring automatically provides the repository implementation and exposes REST endpoints for the task entity.
+
+Task data is mapped to a database entity and stored using an H2 in-memory database. The database is useful for development and testing; its data is temporary and is lost when the application stops.
+
+### 🎯 Topics Covered
+
+**Spring Boot and Project Configuration**
+- **Spring Boot:** Creating and running a Java application with Spring.
+- **Project Structure:** Organizing the application package and source files.
+- **Maven:** Managing dependencies and project configuration through `pom.xml`.
+- **Embedded Tomcat:** Running the application through its embedded web server.
+- **Application Port:** Accessing the API through port `8080`.
+- **`application.properties`:** Configuring application behavior.
+- **Open Session in View:** Disabling `spring.jpa.open-in-view` for the API configuration.
+
+**Spring Data JPA and Persistence**
+- **JPA Entity:** Mapping the `Tarefa` class to a database entity.
+- **`@Entity`:** Marking a class as persistent.
+- **`@Id`:** Defining the entity identifier.
+- **`@GeneratedValue`:** Delegating identifier generation to the persistence layer.
+- **`JpaRepository`:** Using Spring Data's repository abstraction.
+- **Repository Interface:** Declaring data access without writing the implementation manually.
+- **Hibernate:** Understanding the JPA provider responsible for ORM.
+- **H2 Database:** Using an in-memory relational database for development.
+
+**Spring Data REST and CRUD**
+- **Automatic REST Endpoints:** Exposing repository operations through REST.
+- **Create:** Adding new tasks with HTTP POST.
+- **Read:** Retrieving tasks with HTTP GET.
+- **Update:** Updating tasks with HTTP PATCH.
+- **Delete:** Removing tasks with HTTP DELETE.
+- **JSON and HAL:** Receiving and returning structured API data.
+- **REST Client:** Testing API requests from the development environment.
+
+**Validation**
+- **Jakarta Bean Validation:** Declaring constraints on entity fields.
+- **`@NotBlank`:** Rejecting null, empty, or whitespace-only task titles.
+- **`@Size`:** Limiting the length of title and description fields.
+- **Persistence Validation:** Understanding how validation can prevent invalid entities from being persisted.
+
+**Lombok**
+- **`@Getter` and `@Setter`:** Generating standard accessor methods to reduce boilerplate.
+
+### 🧱 Project Structure
+
+```text
+gerenciador-tarefas
+├── src
+│   └── main
+│       ├── java
+│       │   └── br.com.estudos.gerenciador_tarefas
+│       │       ├── GerenciadorTarefasApplication.java
+│       │       ├── Tarefa.java
+│       │       └── TarefaRepository.java
+│       └── resources
+│           └── application.properties
+├── teste-api.http
+├── pom.xml
+└── README.md
+```
+
+### 💻 Practical Examples
+
+**Task Entity**
+
+```java
+@Entity
+@Getter
+@Setter
+public class Tarefa {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank
+    @Size(max = 80)
+    private String titulo;
+
+    @Size(max = 300)
+    private String descricao;
+
+    private boolean concluida;
+}
+```
+
+The `Tarefa` class represents a task and is mapped to the database. Its identifier is generated automatically, while validation annotations define constraints for the task fields.
+
+**Repository**
+
+```java
+public interface TarefaRepository extends JpaRepository<Tarefa, Long> {
+}
+```
+
+By extending `JpaRepository`, the application receives common data access operations without implementing CRUD methods manually.
+
+Spring Data REST exposes repository resources as REST endpoints. The repository implementation is generated by Spring at runtime.
+
+### 🌐 API
+
+The collection endpoint is:
+
+```http
+GET /tarefas
+```
+
+Example JSON for creating a task:
+
+```json
+{
+  "titulo": "Estudar Spring Boot",
+  "descricao": "Praticar Spring Data JPA",
+  "concluida": false
+}
+```
+
+Common operations used during testing:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/tarefas` | Retrieve the task collection |
+| POST | `/tarefas` | Create a task |
+| GET | `/tarefas/{id}` | Retrieve a task |
+| PATCH | `/tarefas/{id}` | Update task fields |
+| DELETE | `/tarefas/{id}` | Delete a task |
+
+The exact response structure is provided by Spring Data REST and may include HAL links and metadata.
+
+### 🧠 Key Concepts
+
+**Spring Data JPA vs. Manual CRUD**
+
+Instead of maintaining an `ArrayList` and writing each CRUD operation, the application uses a repository abstraction. Spring Data JPA provides the data access implementation, while JPA/Hibernate maps Java entities to database records.
+
+**Spring Data REST**
+
+Spring Data REST exposes repository operations through REST resources. This reduces the amount of application code required for a basic CRUD API. Custom controllers and business logic can be introduced when the application needs behavior beyond repository operations.
+
+**Entity and Database**
+
+The `Tarefa` entity describes the data stored in the database. The `@Id` field identifies each record, and `@GeneratedValue` configures automatic identifier generation.
+
+**Validation and Error Responses**
+
+The entity uses Jakarta Bean Validation constraints to reject invalid values. Validation is triggered during persistence, but this version does not yet customize all error responses. Invalid input can currently result in an HTTP 500 response; improving API error handling is planned for a later project stage.
+
+**H2 In-Memory Database**
+
+H2 provides a lightweight relational database for local development. Because this project uses an in-memory configuration, stored tasks do not survive application restarts. PostgreSQL will be introduced in a later project to study persistent database integration and SQL more deeply.
+
+</details>
+
+---
+
+<details open>
+<summary><strong>🇧🇷 Português</strong></summary>
+
+<a id="-português"></a>
+
+### 📖 Sobre
+
+Este projeto é uma introdução prática ao desenvolvimento de APIs REST com Java e Spring Boot.
+
+A aplicação consiste em uma API de Gerenciamento de Tarefas que permite cadastrar, consultar, atualizar e excluir tarefas por meio de requisições HTTP.
+
+Esta versão evolui a implementação anterior, substituindo coleções em memória e operações CRUD feitas manualmente por Spring Data JPA e Spring Data REST. O Spring fornece a implementação do Repository e expõe endpoints REST para a entidade de tarefa.
+
+Os dados são mapeados para uma entidade JPA e armazenados em um banco H2 em memória. Esse banco é útil para desenvolvimento e testes; os dados são temporários e são perdidos quando a aplicação é encerrada.
+
+### 🎯 Conteúdos Estudados
+
+**Spring Boot e Configuração do Projeto**
+- **Spring Boot:** Criação e execução de uma aplicação Java com Spring.
+- **Estrutura do Projeto:** Organização do pacote e dos arquivos da aplicação.
+- **Maven:** Gerenciamento de dependências e configuração pelo `pom.xml`.
+- **Tomcat Embarcado:** Execução da aplicação por meio do servidor web integrado.
+- **Porta da Aplicação:** Acesso à API pela porta `8080`.
+- **`application.properties`:** Configuração do comportamento da aplicação.
+- **Open Session in View:** Desativação de `spring.jpa.open-in-view` na configuração da API.
+
+**Spring Data JPA e Persistência**
+- **Entidade JPA:** Mapeamento da classe `Tarefa` para uma entidade do banco.
+- **`@Entity`:** Marcação de uma classe como persistente.
+- **`@Id`:** Definição do identificador da entidade.
+- **`@GeneratedValue`:** Geração automática do identificador pela camada de persistência.
+- **`JpaRepository`:** Utilização da abstração de Repository do Spring Data.
+- **Interface Repository:** Declaração do acesso a dados sem escrever manualmente a implementação.
+- **Hibernate:** Compreensão do provedor JPA responsável pelo ORM.
+- **Banco H2:** Utilização de um banco relacional em memória para desenvolvimento.
+
+**Spring Data REST e CRUD**
+- **Endpoints REST Automáticos:** Exposição das operações do Repository por REST.
+- **Create:** Cadastro de tarefas com HTTP POST.
+- **Read:** Consulta de tarefas com HTTP GET.
+- **Update:** Atualização de tarefas com HTTP PATCH.
+- **Delete:** Exclusão de tarefas com HTTP DELETE.
+- **JSON e HAL:** Recebimento e retorno de dados estruturados pela API.
+- **REST Client:** Teste de requisições HTTP no ambiente de desenvolvimento.
+
+**Validação**
+- **Jakarta Bean Validation:** Declaração de restrições nos campos da entidade.
+- **`@NotBlank`:** Rejeição de títulos nulos, vazios ou compostos apenas por espaços.
+- **`@Size`:** Limitação do tamanho dos campos de título e descrição.
+- **Validação na Persistência:** Compreensão de como a validação pode impedir que entidades inválidas sejam persistidas.
+
+**Lombok**
+- **`@Getter` e `@Setter`:** Geração de métodos de acesso para reduzir código repetitivo.
+
+### 🧱 Estrutura do Projeto
+
+```text
+gerenciador-tarefas
+├── src
+│   └── main
+│       ├── java
+│       │   └── br.com.estudos.gerenciador_tarefas
+│       │       ├── GerenciadorTarefasApplication.java
+│       │       ├── Tarefa.java
+│       │       └── TarefaRepository.java
+│       └── resources
+│           └── application.properties
+├── teste-api.http
+├── pom.xml
+└── README.md
+```
+
+### 💻 Exemplos Práticos
+
+**Entidade Tarefa**
+
+```java
+@Entity
+@Getter
+@Setter
+public class Tarefa {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank
+    @Size(max = 80)
+    private String titulo;
+
+    @Size(max = 300)
+    private String descricao;
+
+    private boolean concluida;
+}
+```
+
+A classe `Tarefa` representa uma tarefa e é mapeada para o banco de dados. Seu identificador é gerado automaticamente, enquanto as anotações de validação definem restrições para os campos.
+
+**Repository**
+
+```java
+public interface TarefaRepository extends JpaRepository<Tarefa, Long> {
+}
+```
+
+Ao estender `JpaRepository`, a aplicação recebe operações comuns de acesso a dados sem precisar implementar manualmente os métodos CRUD.
+
+O Spring Data REST expõe os recursos do Repository como endpoints REST. A implementação do Repository é gerada pelo Spring durante a execução.
+
+### 🌐 API
+
+O endpoint da coleção é:
+
+```http
+GET /tarefas
+```
+
+Exemplo de JSON para cadastrar uma tarefa:
+
+```json
+{
+  "titulo": "Estudar Spring Boot",
+  "descricao": "Praticar Spring Data JPA",
+  "concluida": false
+}
+```
+
+Operações utilizadas durante os testes:
+
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| GET | `/tarefas` | Consultar a coleção de tarefas |
+| POST | `/tarefas` | Cadastrar uma tarefa |
+| GET | `/tarefas/{id}` | Consultar uma tarefa |
+| PATCH | `/tarefas/{id}` | Atualizar campos da tarefa |
+| DELETE | `/tarefas/{id}` | Excluir uma tarefa |
+
+A estrutura exata das respostas é fornecida pelo Spring Data REST e pode incluir links e metadados HAL.
+
+### 🧠 Conceitos Importantes
+
+**Spring Data JPA vs. CRUD Manual**
+
+Em vez de manter um `ArrayList` e escrever cada operação CRUD, a aplicação utiliza a abstração Repository. O Spring Data JPA fornece a implementação de acesso aos dados, enquanto JPA/Hibernate mapeia entidades Java para registros do banco.
+
+**Spring Data REST**
+
+O Spring Data REST expõe operações do Repository por meio de recursos REST. Isso reduz a quantidade de código necessária para uma API CRUD básica. Controllers personalizados e regras de negócio podem ser adicionados quando a aplicação precisar de comportamentos além das operações do Repository.
+
+**Entidade e Banco de Dados**
+
+A entidade `Tarefa` descreve os dados armazenados no banco. O campo `@Id` identifica cada registro, e `@GeneratedValue` configura a geração automática do identificador.
+
+**Validação e Respostas de Erro**
+
+A entidade utiliza restrições do Jakarta Bean Validation para rejeitar valores inválidos. A validação é acionada durante a persistência, mas esta versão ainda não personaliza todas as respostas de erro. Atualmente, uma entrada inválida pode resultar em HTTP 500; a melhoria do tratamento de erros da API ficará para uma etapa posterior.
+
+**Banco H2 em Memória**
+
+O H2 fornece um banco relacional leve para desenvolvimento local. Como este projeto utiliza uma configuração em memória, as tarefas armazenadas não permanecem após reiniciar a aplicação. O PostgreSQL será introduzido em um projeto posterior para estudar mais profundamente a integração com banco persistente e SQL.
+
+</details>
+
+---
+
+## 🛣️ Learning Roadmap / Roteiro de Estudos
+
+<a id="-learning-roadmap--roteiro-de-estudos"></a>
+
+### Spring Boot Fundamentals / Fundamentos do Spring Boot
+
+- [x] Create and run a Spring Boot project / Criar e executar um projeto Spring Boot.
+- [x] Understand the project structure / Compreender a estrutura do projeto.
+- [x] Understand Maven and `pom.xml` / Compreender Maven e `pom.xml`.
+- [x] Run the application with embedded Tomcat / Executar a aplicação com Tomcat embarcado.
+- [x] Configure application properties / Configurar propriedades da aplicação.
+
+### Spring Data JPA and Repository / Spring Data JPA e Repository
+
+- [x] Create a JPA entity / Criar uma entidade JPA.
+- [x] Configure an entity identifier / Configurar o identificador da entidade.
+- [x] Use `JpaRepository` / Utilizar `JpaRepository`.
+- [x] Understand automatic repository implementation / Compreender a implementação automática do Repository.
+- [x] Connect the application to H2 / Conectar a aplicação ao H2.
+
+### REST API and CRUD / API REST e CRUD
+
+- [x] Expose repository resources with Spring Data REST / Expor recursos do Repository com Spring Data REST.
+- [x] Test GET requests / Testar requisições GET.
+- [x] Test POST requests / Testar requisições POST.
+- [x] Test PATCH requests / Testar requisições PATCH.
+- [x] Test DELETE requests / Testar requisições DELETE.
+- [x] Test the CRUD workflow / Testar o fluxo CRUD.
+
+### Validation and Configuration / Validação e Configuração
+
+- [x] Add `@NotBlank` / Adicionar `@NotBlank`.
+- [x] Add `@Size` constraints / Adicionar restrições com `@Size`.
+- [x] Verify invalid data is rejected / Verificar a rejeição de dados inválidos.
+- [x] Configure `spring.jpa.open-in-view=false` / Configurar `spring.jpa.open-in-view=false`.
+
+---
+
+<div align="center">
+
+## 🚀 Next Steps / Próximos Passos
+
+**English**
+
+Build a new API project using PostgreSQL and study SQL alongside Spring Boot. Explore database design, primary and foreign keys, relationships, joins, transactions, and indexes. Then evolve the API with custom controllers, services, DTOs, business rules, improved validation and error handling, and automated tests.
+
+**Português**
+
+Criar um novo projeto de API utilizando PostgreSQL e estudar SQL junto com Spring Boot. Explorar modelagem de banco de dados, chaves primárias e estrangeiras, relacionamentos, joins, transações e índices. Depois, evoluir a API com Controllers personalizados, Services, DTOs, regras de negócio, validação e tratamento de erros aprimorados, além de testes automatizados.
+
+## 📚 Repository / Repositório
+
+Part of the **Java-Learning-Library**, a collection of practical projects documenting the learning process from Java fundamentals to more advanced concepts.
+
+Parte da **Java-Learning-Library**, uma coleção de projetos práticos que documentam o processo de aprendizagem, desde os fundamentos de Java até conceitos mais avançados.
+
+**Made with ☕, curiosity, and consistency.**
+
+**Feito com ☕, curiosidade e consistência.**
+
+</div>
